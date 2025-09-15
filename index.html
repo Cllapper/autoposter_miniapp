@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TMA Admin Panel</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="dark-theme">
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-screen">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="login-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h1>TMA Admin Panel</h1>
+                <p>Введите секретный код для доступа к административной панели</p>
+            </div>
+            <form id="loginForm" class="login-form">
+                <div class="input-group">
+                    <label for="secretCode">Секретный код</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-key"></i>
+                        <input type="password" id="secretCode" placeholder="Введите код доступа..." required>
+                    </div>
+                </div>
+                <div id="loginError" class="error-message" style="display: none;"></div>
+                <button type="submit" class="btn btn-primary" id="loginBtn">
+                    <span class="btn-text">Войти в панель</span>
+                    <i class="fas fa-spinner fa-spin loading-spinner" style="display: none;"></i>
+                </button>
+                <div class="demo-info">
+                    <p>Демо код: <span class="demo-code">demo123</span></p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="mainApp" class="main-app" style="display: none;">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="header-left">
+                    <h1>TMA Admin</h1>
+                    <span class="username" id="username">@marketing_pro</span>
+                </div>
+                <div class="header-right">
+                    <button class="btn-icon" id="themeToggle">
+                        <i class="fas fa-moon" id="themeIcon"></i>
+                    </button>
+                    <button class="btn-icon" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="nav">
+            <div class="nav-content">
+                <button class="nav-item active" data-page="dashboard">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </button>
+                <button class="nav-item" data-page="create">
+                    <i class="fas fa-plus"></i>
+                    <span>Создать пост</span>
+                </button>
+                <button class="nav-item" data-page="history">
+                    <i class="fas fa-history"></i>
+                    <span>История</span>
+                </button>
+                <button class="nav-item" data-page="profile">
+                    <i class="fas fa-user"></i>
+                    <span>Профиль</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Content -->
+        <main class="content">
+            <!-- Dashboard Page -->
+            <div id="dashboardPage" class="page active">
+                <div class="page-header">
+                    <h2>Мои посты</h2>
+                    <button class="btn btn-primary" id="createPostBtn">
+                        <i class="fas fa-plus"></i>
+                        Создать пост
+                    </button>
+                </div>
+                <div id="postsGrid" class="posts-grid">
+                    <!-- Posts will be loaded here -->
+                </div>
+                <div id="noPosts" class="no-posts" style="display: none;">
+                    <div class="no-posts-icon">
+                        <i class="fas fa-edit"></i>
+                    </div>
+                    <h3>Нет постов</h3>
+                    <p>Создайте свой первый пост для управления публикациями</p>
+                    <button class="btn btn-primary" id="createFirstPostBtn">Создать первый пост</button>
+                </div>
+            </div>
+
+            <!-- Create/Edit Post Page -->
+            <div id="createPage" class="page">
+                <div class="page-header">
+                    <h2 id="createPageTitle">Создать пост</h2>
+                    <button class="btn btn-secondary" id="cancelCreateBtn">Отмена</button>
+                </div>
+                <form id="postForm" class="post-form">
+                    <div class="form-grid">
+                        <div class="form-left">
+                            <div class="form-card">
+                                <h3>Основная информация</h3>
+                                <div class="form-group">
+                                    <label for="postTitle">Название поста *</label>
+                                    <input type="text" id="postTitle" maxlength="100" required>
+                                    <small class="char-count">0/100</small>
+                                </div>
+                                <div class="form-group">
+                                    <label for="postContent">Содержание поста *</label>
+                                    <textarea id="postContent" rows="8" maxlength="4096" required placeholder="Введите текст поста... Поддерживается Markdown и HTML"></textarea>
+                                    <small class="char-count">0/4096 символов</small>
+                                </div>
+                                <div class="form-group">
+                                    <label for="postStatus">Статус</label>
+                                    <select id="postStatus">
+                                        <option value="draft">Черновик</option>
+                                        <option value="active">Активен</option>
+                                        <option value="paused">Пауза</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-card">
+                                <h3>Медиа файлы</h3>
+                                <div class="media-upload">
+                                    <div class="upload-area">
+                                        <i class="fas fa-cloud-upload-alt"></i>
+                                        <p>Перетащите файлы сюда или нажмите для выбора</p>
+                                        <small>Максимум 10 файлов (фото/видео)</small>
+                                        <input type="file" id="mediaFiles" multiple accept="image/*,video/*">
+                                        <button type="button" class="btn btn-secondary" onclick="document.getElementById('mediaFiles').click()">Выбрать файлы</button>
+                                    </div>
+                                    <div id="mediaPreview" class="media-preview"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-right">
+                            <div class="form-card">
+                                <h3>Каналы для публикации</h3>
+                                <div id="channelsList" class="channels-list">
+                                    <!-- Channels will be loaded here -->
+                                </div>
+                            </div>
+                            <div class="form-card">
+                                <h3>Кнопки</h3>
+                                <div id="buttonsList" class="buttons-list">
+                                    <!-- Buttons will be displayed here -->
+                                </div>
+                                <div class="button-add">
+                                    <input type="text" id="buttonText" placeholder="Текст кнопки" maxlength="30">
+                                    <input type="url" id="buttonUrl" placeholder="Ссылка (https://...)">
+                                    <button type="button" id="addButton" class="btn btn-secondary">
+                                        <i class="fas fa-plus"></i>
+                                        Добавить (<span id="buttonCount">0</span>/6)
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="form-card">
+                                <h3>Режим публикации</h3>
+                                <div class="form-group">
+                                    <label for="publishMode">Режим</label>
+                                    <select id="publishMode">
+                                        <option value="grid">Сетка (интервал)</option>
+                                        <option value="slots">Слоты (расписание)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group" id="intervalGroup">
+                                    <label for="publishInterval">Интервал публикации</label>
+                                    <select id="publishInterval">
+                                        <option value="2h">Каждые 2 часа</option>
+                                        <option value="4h">Каждые 4 часа</option>
+                                        <option value="6h">Каждые 6 часов</option>
+                                        <option value="12h">Каждые 12 часов</option>
+                                        <option value="24h">Раз в день</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" id="previewBtn">
+                            <i class="fas fa-eye"></i>
+                            Предпросмотр
+                        </button>
+                        <button type="submit" class="btn btn-primary" id="savePostBtn">
+                            <i class="fas fa-save"></i>
+                            <span id="savePostText">Создать пост</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- History Page -->
+            <div id="historyPage" class="page">
+                <div class="page-header">
+                    <h2>История публикаций</h2>
+                </div>
+                <div class="filters-card">
+                    <h3><i class="fas fa-filter"></i> Фильтры</h3>
+                    <div class="filters">
+                        <div class="search-wrapper">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="historySearch" placeholder="Поиск по названию поста или каналу...">
+                        </div>
+                        <select id="historyStatusFilter">
+                            <option value="all">Все статусы</option>
+                            <option value="success">Успешно</option>
+                            <option value="error">Ошибка</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="history-table-container">
+                    <table id="historyTable" class="history-table">
+                        <thead>
+                            <tr>
+                                <th>Статус</th>
+                                <th>Пост</th>
+                                <th>Канал</th>
+                                <th>Дата публикации</th>
+                                <th>Статистика</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody">
+                            <!-- History items will be loaded here -->
+                        </tbody>
+                    </table>
+                    <div id="noHistory" class="no-data" style="display: none;">
+                        <div class="no-data-icon">
+                            <i class="fas fa-calendar"></i>
+                        </div>
+                        <h3>История пуста</h3>
+                        <p>Пока нет опубликованных постов</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Page -->
+            <div id="profilePage" class="page">
+                <div class="page-header">
+                    <h2>Профиль</h2>
+                    <button class="btn btn-secondary" id="logoutProfileBtn">Выйти из аккаунта</button>
+                </div>
+                <div class="profile-grid">
+                    <div class="profile-card">
+                        <h3><i class="fas fa-user"></i> Информация о пользователе</h3>
+                        <div class="profile-info">
+                            <div class="info-item">
+                                <label>Пользователь</label>
+                                <span id="profileUsername">@marketing_pro</span>
+                            </div>
+                            <div class="info-item">
+                                <label>ID пользователя</label>
+                                <span id="profileUserId">user123</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="profile-card">
+                        <h3><i class="fas fa-calendar"></i> Использование</h3>
+                        <div class="usage-stats">
+                            <div class="stat-item">
+                                <label>Оставшиеся слоты</label>
+                                <div class="progress-info">
+                                    <span id="slotsText">45 из 100</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="slotsProgress" style="width: 45%"></div>
+                                </div>
+                            </div>
+                            <div class="stat-item">
+                                <label>Дней осталось</label>
+                                <span class="badge badge-success" id="daysRemaining">23 дня</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="profile-card limits-card">
+                        <h3><i class="fas fa-cog"></i> Ограничения и лимиты</h3>
+                        <div class="limits-grid">
+                            <div class="limit-item">
+                                <i class="fas fa-clock text-blue"></i>
+                                <div>
+                                    <div class="limit-title">Интервал публикации</div>
+                                    <div class="limit-value">Минимум 2h</div>
+                                </div>
+                            </div>
+                            <div class="limit-item">
+                                <i class="fas fa-calendar text-green"></i>
+                                <div>
+                                    <div class="limit-title">Постов в день</div>
+                                    <div class="limit-value">Максимум 10</div>
+                                </div>
+                            </div>
+                            <div class="limit-item">
+                                <i class="fas fa-image text-purple"></i>
+                                <div>
+                                    <div class="limit-title">Медиа файлов</div>
+                                    <div class="limit-value">Максимум 10</div>
+                                </div>
+                            </div>
+                            <div class="limit-item">
+                                <i class="fas fa-link text-orange"></i>
+                                <div>
+                                    <div class="limit-title">Кнопки</div>
+                                    <div class="limit-value">Максимум 6</div>
+                                </div>
+                            </div>
+                            <div class="limit-item">
+                                <i class="fas fa-users text-red"></i>
+                                <div>
+                                    <div class="limit-title">Каналы</div>
+                                    <div class="limit-value">Максимум 5</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="profile-card">
+                        <h3><i class="fas fa-users"></i> Доступные каналы</h3>
+                        <div class="channels-badges" id="allowedChannels">
+                            <!-- Channels will be loaded here -->
+                        </div>
+                        <p class="help-text">Вы можете публиковать посты только в эти каналы. Для добавления новых каналов обратитесь к администратору.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
